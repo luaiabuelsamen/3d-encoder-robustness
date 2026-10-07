@@ -1,0 +1,22 @@
+[
+ {
+  "arm": "scripted_expert",
+  "seed": -1,
+  "theta": 0.0,
+  "eps": 0.0,
+  "noise": 0.0,
+  "n": 150,
+  "picked": 1.0,
+  "placed": 0.9466666666666667
+ },
+ {
+  "arm": "oracle_keyposes",
+  "seed": -1,
+  "theta": 0.0,
+  "eps": 0.0,
+  "noise": 0.0,
+  "n": 150,
+  "picked": 0.98,
+  "placed": 0.8133333333333334
+ }
+]

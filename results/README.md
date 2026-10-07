@@ -28,5 +28,22 @@ The superseded files are kept deliberately. They are the measurement that
 found the bug, and a repository that quietly deletes its wrong numbers is
 harder to trust than one that labels them.
 
+## Added later in the session
+
+| file | what it is |
+|---|---|
+| `closed_loop_determinism.json` | the same checkpoint run **twice in one process**: 0.47/0.27 and 0.53/0.33. This is why no single 30-episode closed-loop number should be quoted. |
+| `closed_loop_both.json` | rvt 0.40/0.23 against dp3_pcd 0.33/0.20 at n=30. The gap is well inside the noise above; do not read it as an ordering. |
+| `closed_loop_n150.json` | **partial.** References only (expert 1.00/0.95, oracle 0.98/0.81 at n=150). The policy arms were killed before they ran. Kept because the references at n=150 are a better baseline than the n=30 ones. |
+| `fusion.json`, `fusion_4096.json` | the fusion measurement; valid, no policy involved. |
+
+**The closed-loop evaluation is not deterministic.** Four runs of one
+checkpoint gave 0.33, 0.47, 0.53 and 0.60 picked. GPU rendering and inference
+are not bit-reproducible and this is a closed loop, so a sub-millimetre
+difference in one predicted keypose changes the next contact. The spread
+matches the binomial standard error at n=30, so most of it is ordinary
+sampling noise. Quote a mean over repeats, or use several hundred episodes.
+See the docstring of `scripts/closed_loop.py`.
+
 `dp3_vs_dp_s*.json` are CPU training-dynamics curves for the LeRobot pull
 request, not a benchmark — see the docstring of `scripts/train_dp3_vs_dp.py`.
