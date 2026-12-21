@@ -42,7 +42,7 @@ check:
 # Needs recorded episodes, so it cannot live in `check`: a fresh clone has no
 # data/ yet. Depending on the test split makes `make` record it first.
 check-data: $(DATA)/test.npz
-	$(PY) scripts/check_axes_orthogonal.py
+	$(PY) scripts/check_axes_orthogonal.py --episodes $(DATA)/test.npz
 
 data: $(DATA)/train.npz $(DATA)/val.npz $(DATA)/test.npz
 

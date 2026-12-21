@@ -18,6 +18,7 @@ one array subtraction away.
 
 from __future__ import annotations
 
+import argparse
 import pathlib
 import sys
 
@@ -39,8 +40,12 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--episodes", type=pathlib.Path, default=pathlib.Path("data/test.npz"),
+                    help="recorded episodes to render (default: data/test.npz)")
+    args = ap.parse_args()
     scene = MultiCamScene(seed=4242, image_size=96)
-    episodes = C.load(pathlib.Path("data/test.npz"))[:3]
+    episodes = C.load(args.episodes)[:3]
     samples = build_samples(episodes, np.random.default_rng(2024), per_segment=1)
     print(f"{len(samples)} frames from {len(episodes)} episodes\n")
 
