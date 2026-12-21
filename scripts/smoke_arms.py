@@ -39,6 +39,9 @@ def main() -> int:
     ap.add_argument("--arms", default=",".join(ARMS),
                     help="comma-separated subset to smoke (default: all)")
     ap.add_argument("--steps", type=int, default=STEPS)
+    ap.add_argument("--full", action="store_true",
+                    help="train every arm for all --steps instead of stopping once it has "
+                         "overfit, to see how far below the tolerance each arm gets")
     args = ap.parse_args()
     arms = {k: ARMS[k] for k in args.arms.split(",") if k}
     steps = args.steps
@@ -101,7 +104,7 @@ def main() -> int:
             if step == 0:
                 first = float(loss)
             last = float(loss)
-            if taken % CHECK_EVERY == 0 and train_err() < TOL:
+            if not args.full and taken % CHECK_EVERY == 0 and train_err() < TOL:
                 break
         dt = time.time() - t0
 
