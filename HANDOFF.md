@@ -8,23 +8,28 @@ Study complete and written up (`paper/report.md`, `README.md`). A fresh clone
 runs: `make check` (about 4 min on the Jetson) needs no data; the stress-axis
 check moved to `make check-data`, which records the test split first.
 
-Four PRs open against huggingface/lerobot. None has a maintainer review; only
+Four PRs open against huggingface/lerobot, all mergeable. None has a maintainer review; only
 Copilot has commented. #4696 (DP3 and the depth path in one PR) was closed on
 2026-10-14 in favour of a three-part split:
 
 - **#4862** Subclassing hooks for extra global conditioning in Diffusion Policy,
   no behaviour change by default. +185/-2. Branch
-  `split/4696-1-diffusion-hooks`. **Conflicts with main.**
+  `split/4696-1-diffusion-hooks`. Rebased 2026-12-20 onto upstream's
+  `pad.time.action` rename (#5760); mergeable.
 - **#4863** Depth to point-cloud processor step and RealSense intrinsics.
   +1199. Branch `split/4696-2-depth-pointcloud`. Mergeable, rebased
   2026-12-09. JonnyFaeth (community) tested it and found two edge cases (empty
   frames, all-NaN depth); both fixed with tests in 40edad7. Asked them for an
   approval on 2026-12-09; no reply yet.
 - **#4864** DP3 (3D Diffusion Policy), built on the two above. +2210/-2.
-  Branch `split/4696-3-dp3`. **Conflicts with main.**
+  Branch `split/4696-3-dp3`. Rebased 2026-12-20; mergeable. 77 PR tests and
+  upstream's `test_policies.py` pass.
 - **#4709** LIBERO depth + intrinsics. 1 commit, 3 files, 7 tests. Branch
   `libero-depth-observations` (also checked out at `~/projects/lerobot-libero`).
-  **Conflicts with main**; untouched since 2026-10-07.
+  Rebased 2026-12-20 onto upstream's env refactor (envs/libero.py moved to
+  `sim/integrations/libero.py`); the test's imports were fixed to match.
+  Mergeable. The LIBERO-dependent tests were run against a stub `libero`
+  package; real rendering was last verified on Modal, before the rebase.
 - `benchmark-dp3-libero` merges DP3 and LIBERO depth. Not for review; it is the
   test rig.
 
@@ -60,9 +65,10 @@ Copilot has commented. #4696 (DP3 and the depth path in one PR) was closed on
 - No benchmark success rates and no Hub checkpoint for any of the PRs.
 
 ## Next steps
-1. Rebase #4862 on main. It is the small, no-behaviour-change PR the other two
-   build on, so it is the likeliest to merge first; then rebase #4864 on it.
-2. Rebase #4709.
+1. All four PRs are mergeable as of 2026-12-20; they need a review, and will
+   drift again as main moves.
+2. Re-run the LIBERO depth check on a GPU with LIBERO installed, now that
+   #4709 sits on upstream's new simulator core.
 3. Get CI to run. Actions is enabled on the fork but no workflow has ever run
    there, and the upstream PRs show no checks. Pre-run green CI and link it,
    as PR #4703's author did.
@@ -71,4 +77,4 @@ Copilot has commented. #4696 (DP3 and the depth path in one PR) was closed on
 5. Train DP3 and stock DP on it; report LIBERO success rates (~$8 train, ~$27
    for 50 rollouts x 10 tasks x 2 policies x 3 seeds).
 6. Reviewers: `imstevenpmwork` (gatekeeper) and `Maximellerbach`. Both tagged.
-   Ping once #4862 is rebased and green.
+   Ping once CI is green.
