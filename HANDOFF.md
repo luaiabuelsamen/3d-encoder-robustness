@@ -3,17 +3,30 @@
 ## Goal
 Measure what 3D structure buys and costs in robot policies, and land the useful parts in LeRobot. Fork at `~/projects/lerobot`.
 
-## Current state
-Study complete and written up (`paper/report.md`, `README.md`). Two PRs open
-against huggingface/lerobot, neither reviewed yet:
+## Current state (2026-12-20)
+Study complete and written up (`paper/report.md`, `README.md`). A fresh clone
+runs: `make check` (about 4 min on the Jetson) needs no data; the stress-axis
+check moved to `make check-data`, which records the test split first.
 
-- **#4696** DP3 + depth-to-point-cloud path. 1 commit, 15 files. 988 tests pass
-  on the combined branch (2 failures reproduce on unmodified `main`). ruff,
-  docstrings and interrogate clean (interrogate 52.7% vs a 52.0% floor; main is
-  52.6%). Branch `3d-pointcloud-observations`.
+Four PRs open against huggingface/lerobot. None has a maintainer review; only
+Copilot has commented. #4696 (DP3 and the depth path in one PR) was closed on
+2026-10-14 in favour of a three-part split:
+
+- **#4862** Subclassing hooks for extra global conditioning in Diffusion Policy,
+  no behaviour change by default. +185/-2. Branch
+  `split/4696-1-diffusion-hooks`. **Conflicts with main.**
+- **#4863** Depth to point-cloud processor step and RealSense intrinsics.
+  +1199. Branch `split/4696-2-depth-pointcloud`. Mergeable, rebased
+  2026-12-09. JonnyFaeth (community) tested it and found two edge cases (empty
+  frames, all-NaN depth); both fixed with tests in 40edad7. Asked them for an
+  approval on 2026-12-09; no reply yet.
+- **#4864** DP3 (3D Diffusion Policy), built on the two above. +2210/-2.
+  Branch `split/4696-3-dp3`. **Conflicts with main.**
 - **#4709** LIBERO depth + intrinsics. 1 commit, 3 files, 7 tests. Branch
   `libero-depth-observations` (also checked out at `~/projects/lerobot-libero`).
-- `benchmark-dp3-libero` merges both. Not for review; it is the test rig.
+  **Conflicts with main**; untouched since 2026-10-07.
+- `benchmark-dp3-libero` merges DP3 and LIBERO depth. Not for review; it is the
+  test rig.
 
 ## Key results (numbers)
 - **Calibration law**: eps of miscalibration displaces the reconstruction by
@@ -44,16 +57,18 @@ against huggingface/lerobot, neither reviewed yet:
 - **EVO1 cited as merge precedent was wrong**: its author is the maintainer who
   merged it. No recent case exists of an outsider landing a new policy.
 - `rvt 0.40` vs `dp3_pcd 0.33` in `closed_loop_both.json` is inside the noise.
-- No benchmark success rates and no Hub checkpoint for either PR.
+- No benchmark success rates and no Hub checkpoint for any of the PRs.
 
 ## Next steps
-1. Enable Actions on the fork (`.../settings/actions`); CI has never run, only
-   "Label PR". Pre-run green CI and link it, as PR #4703's author did.
-2. Consider splitting #4696 into three: the 4 `DiffusionModel` hooks (~60
-   lines), the pointcloud/processor/intrinsics infrastructure, then DP3. The
-   first two are the mergeable kind; one 2000-line PR is the least mergeable
-   shape.
-3. Publish the LIBERO depth dataset to the Hub so anyone can run the benchmark.
-4. Train DP3 and stock DP on it; report LIBERO success rates (~$8 train, ~$27
+1. Rebase #4862 on main. It is the small, no-behaviour-change PR the other two
+   build on, so it is the likeliest to merge first; then rebase #4864 on it.
+2. Rebase #4709.
+3. Get CI to run. Actions is enabled on the fork but no workflow has ever run
+   there, and the upstream PRs show no checks. Pre-run green CI and link it,
+   as PR #4703's author did.
+4. Publish the LIBERO depth dataset to the Hub so anyone can run the benchmark
+   (nothing is on the Hub yet).
+5. Train DP3 and stock DP on it; report LIBERO success rates (~$8 train, ~$27
    for 50 rollouts x 10 tasks x 2 policies x 3 seeds).
-5. Reviewers: `imstevenpmwork` (gatekeeper) and `Maximellerbach`. Both tagged.
+6. Reviewers: `imstevenpmwork` (gatekeeper) and `Maximellerbach`. Both tagged.
+   Ping once #4862 is rebased and green.
