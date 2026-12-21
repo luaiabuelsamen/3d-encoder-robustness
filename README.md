@@ -295,6 +295,7 @@ paired reference.
 ```bash
 make check     # geometry and renderer self-tests -- run these first, always
 make data      # 500 train / 60 val / 120 test demonstrations (22 MB)
+make check-data  # the three stress axes are orthogonal (needs the test split)
 make train     # every arm, every seed, one shared rendered cache
 make grid      # every checkpoint across the stress grid
 make figures   # figures, table, and results/findings.md

@@ -1,6 +1,7 @@
 # Reproduce the study end to end.
 #
 #   make check     geometry and renderer self-tests (run these first, always)
+#   make check-data  stress axes are orthogonal (needs the test split; train runs it)
 #   make data      collect train/val/test demonstrations
 #   make train     train every arm at every seed
 #   make grid      evaluate every checkpoint across the stress grid
@@ -28,7 +29,7 @@ IMAGE    ?= 96
 
 export PYTEST_DISABLE_PLUGIN_AUTOLOAD = 1
 
-.PHONY: all check data train grid figures clean
+.PHONY: all check check-data data train grid figures clean
 
 all: check data train grid figures
 
@@ -36,8 +37,12 @@ check:
 	$(PY) scripts/check_conventions.py
 	$(PY) scripts/check_virtual_views.py
 	$(PY) scripts/check_noise.py
-	$(PY) scripts/check_axes_orthogonal.py
 	$(PY) scripts/smoke_arms.py
+
+# Needs recorded episodes, so it cannot live in `check`: a fresh clone has no
+# data/ yet. Depending on the test split makes `make` record it first.
+check-data: $(DATA)/test.npz
+	$(PY) scripts/check_axes_orthogonal.py
 
 data: $(DATA)/train.npz $(DATA)/val.npz $(DATA)/test.npz
 
@@ -48,7 +53,7 @@ $(DATA)/val.npz:
 $(DATA)/test.npz:
 	$(PY) scripts/collect.py --out $@ --num $(TEST_EP) --seed 200000
 
-train: data
+train: data check-data
 	@for arm in $(ARMS); do \
 	  for s in $(SEEDS); do \
 	    if [ -f $(RUNS)/$$arm\_s$$s/model.pt ]; then \
